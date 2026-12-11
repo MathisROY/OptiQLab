@@ -2,9 +2,9 @@
 
 What does this pull request change, and why?
 
-## Related issue
+## Related issue (optional)
 
-Fixes #
+<!-- If applicable, use Fixes #123. -->
 
 ## Type of change
 
@@ -15,13 +15,13 @@ Fixes #
 - [ ] Tests, CI or tooling (`test`, `ci`, `chore`)
 - [ ] Breaking change (existing behavior changes)
 
-## Tests ?
+## Tests
 
 - [ ] Ruff check
 - [ ] Pytest
-- [ ] Mutmut (score : )
+- [ ] Mutmut (local only; score: )
 
-Other :
+Other:
 
 ## Checklist
 
