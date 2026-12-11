@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from OptiQLab.models.connections.connection import Connection
+	from optiqlab.models.connections.connection import Connection
 
 
 class Port:
@@ -26,7 +26,7 @@ class Port:
 			raise ValueError("Port name must not be empty.")
 
 		if self.connection is None:
-			from OptiQLab.models.connections.connection import Connection
+			from optiqlab.models.connections.connection import Connection
 			object.__setattr__(self, 'connection', Connection(ports=(self, None)))
 
 
@@ -46,7 +46,7 @@ class Port:
 			ValueError: If either this port or the other port is already connected.
 		"""
 
-		from OptiQLab.models.connections.connection import Connection
+		from optiqlab.models.connections.connection import Connection
 		
 		if self.is_connected():
 			raise ValueError(f"Port {self.name} is already connected.")
@@ -61,7 +61,7 @@ class Port:
 	def disconnect(self) -> None:
 		"""Disconnects this port from its current connection."""
 		
-		from OptiQLab.models.connections.connection import Connection
+		from optiqlab.models.connections.connection import Connection
 		
 		if self.connection and self.connection.is_connected():
 			if self.connection.ports[0] == self:

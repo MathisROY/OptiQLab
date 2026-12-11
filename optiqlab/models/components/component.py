@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from OptiQLab.models.ports.port import Port
+	from optiqlab.models.ports.port import Port
 
 
 class Component:
