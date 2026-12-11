@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   checks:
-    name: Check
+    name: Main check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
