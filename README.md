@@ -1,6 +1,12 @@
 # OptiQLab
 
-OptiQLab is a desktop application (Python, PySide6) to design quantum circuit, and to compile them in different hardware. 
+OptiQLab is a Python and PySide6 desktop application for designing quantum
+circuits and compiling them for different hardware.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and contribution
+guidelines.
 
 ## Code Style
 

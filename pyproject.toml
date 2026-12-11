@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "optiqlab"
+name = "OptiQLab"
 version = "0.1.0"
 description = "A modular desktop designer for quantum circuits"
 readme = "README.md"
@@ -29,19 +29,19 @@ Issues = "https://github.com/MathisROY/OptiQLab/issues"
 dev = ["pytest>=8.0", "ruff>=0.6", "pre-commit>=3.7", "mutmut>=3.8,<4"]
 
 [project.scripts]
-optiqlab = "optiqlab.main:main"
+OptiQLab = "OptiQLab.main:main"
 
 [tool.setuptools.packages.find]
-include = ["optiqlab*"]
+include = ["OptiQLab*"]
 
 [tool.setuptools.package-data]
-optiqlab = ["resources/footprints/*.json", "resources/gates/*.oqlg"]
+OptiQLab = ["resources/footprints/*.json", "resources/gates/*.oqlg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.mutmut]
-source_paths = ["optiqlab"]
+source_paths = ["OptiQLab"]
 pytest_add_cli_args_test_selection = ["tests"]
 on_dependency_change = "rerun"
 

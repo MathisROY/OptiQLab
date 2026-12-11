@@ -18,16 +18,38 @@ By participating, you agree to follow our
 
 ## Setting up your environment
 
+Python 3.12 or later is required.
+
 ```bash
 git clone https://github.com/MathisROY/OptiQLab.git
 cd OptiQLab
+```
 
+On macOS and Linux:
+
+```bash
 python3 -m venv .venv
+source .venv/bin/activate
+```
 
-source .venv/bin/activate   # Mac/Linux
-.venv\Scripts\activate      # Windows
+On Windows (PowerShell):
 
-pip install -e ".[dev]"
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+On Windows (Command Prompt):
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Then install the development dependencies:
+
+```bash
+python -m pip install -e ".[dev]"
 ```
 
 ## Submitting a change
@@ -40,11 +62,12 @@ pip install -e ".[dev]"
    ruff check
    mutmut run
    ```
+   CI runs Ruff and pytest, but not mutmut.
 4. Open a pull request against `main` and fill in the Pull Request template.
 
 ## Conventions
 
-**Commits and Pull Request titles**: [Conventional Commits](https://www.conventionalcommits.org/) format
+**Commits and Pull Request titles**: [Conventional Commits](https://www.conventionalcommits.org/)
 
 ## License of contributions
 
