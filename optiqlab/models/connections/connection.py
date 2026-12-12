@@ -16,7 +16,7 @@ class Connection:
 				The second port can be None if not connected.
 	"""
 
-	ports: tuple[Port | None, Port | None]
+	_ports: tuple[Port | None, Port | None]
 	_delay: int	 							= 0
 
 
@@ -24,6 +24,7 @@ class Connection:
 	def delay(self) -> int:
 		"""Get the delay of the connection."""
 		return self._delay
+
 
 	@delay.setter
 	def delay(self, value: int) -> None:
@@ -53,7 +54,7 @@ class Connection:
 			bool: True if the port is part of the connection, False otherwise.
 		"""
 		
-		return port in self.ports
+		return port in self._ports
 
 
 	def add(self, port: Port) -> None:
@@ -67,10 +68,12 @@ class Connection:
 			ValueError: If both ports are already connected.
 		"""
 
-		if self.ports[0] is None:
-			self.ports = (port, self.ports[1])
-		elif self.ports[1] is None:
-			self.ports = (self.ports[0], port)
+		if self._ports[0] is None:
+			self._ports = (port, self._ports[1])
+			port.connection = self
+		elif self._ports[1] is None:
+			self._ports = (self._ports[0], port)
+			port.connection = self
 		else:
 			raise ValueError("Both ports are already connected.")
 
@@ -86,10 +89,10 @@ class Connection:
 			ValueError: If the port is not part of the connection.
 		"""
 
-		if port == self.ports[0]:
-			self.ports = (None, self.ports[1])
-		elif port == self.ports[1]:
-			self.ports = (self.ports[0], None)
+		if port == self._ports[0]:
+			self._ports = (None, self._ports[1])
+		elif port == self._ports[1]:
+			self._ports = (self._ports[0], None)
 		else:
 			raise ValueError("Port is not part of the connection.")
 
@@ -108,10 +111,10 @@ class Connection:
 			ValueError: If the port is not part of the connection.
 		"""
 
-		if port == self.ports[0]:
-			return self.ports[1]
-		elif port == self.ports[1]:
-			return self.ports[0]
+		if port == self._ports[0]:
+			return self._ports[1]
+		elif port == self._ports[1]:
+			return self._ports[0]
 		else:
 			raise ValueError("Port is not part of the connection.")
 
@@ -124,7 +127,7 @@ class Connection:
 			bool: True if both ports are connected, False otherwise.
 		"""
 
-		return self.ports[0] is not None and self.ports[1] is not None
+		return self._ports[0] is not None and self._ports[1] is not None
 	
 
 	def is_connected_to(self, port: Port) -> bool:
@@ -138,7 +141,7 @@ class Connection:
 			bool: True if the connection is connected to the port, False otherwise.
 		"""
 
-		return port in self.ports
+		return port in self._ports
 
 
 	def disconnect(self) -> None:
@@ -146,10 +149,10 @@ class Connection:
 		Disconnects both ports in the connection.
 		"""
 
-		for port in self.ports:
+		for port in self._ports:
 			if port is not None:
 				port.connection = Connection(ports=(port, None))
-		self.ports = (None, None)
+		self._ports = (None, None)
 
 
 	def __del__(self):
