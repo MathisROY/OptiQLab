@@ -1,9 +1,12 @@
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. 
 # If a copy of the MPL was not distributed with this file, you can obtain one at https://mozilla.org/MPL/2.0/.
 
+from dataclasses import dataclass
+
 from optiqlab.models.ports.port import Port
 
 
+@dataclass(eq=False)
 class Connection:
 	"""
 	Base class for connections between ports.

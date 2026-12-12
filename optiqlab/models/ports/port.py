@@ -9,11 +9,15 @@ if TYPE_CHECKING:
 	from optiqlab.models.connections.connection import Connection
 
 
+from dataclasses import dataclass
+
+
+@dataclass(eq=False)
 class Port:
 	"""Base class for all ports."""
 
 	name: 		str	
-	connection: Connection | None
+	connection: Connection | None	= None
 
 	def __post_init__(self) -> None:
 		"""Initialize the port with a connection if not already set.

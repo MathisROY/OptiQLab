@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from optiqlab.models.ports.port import Port
 
 
+@dataclass(eq=False)
 class Component:
 	"""Base class for all components.
 
@@ -19,8 +21,8 @@ class Component:
 	"""
 	
 	name:			str
-	description:	str
 	ports:		  	dict[str, Port]
+	description:	str				= ""
 
 
 	def __post_init__(self) -> None:
