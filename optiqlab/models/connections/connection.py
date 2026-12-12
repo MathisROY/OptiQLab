@@ -86,4 +86,3 @@ class Connection:
 		for port in self.ports:
 			if port is not None:
 				port.connection = Connection(ports=(port, None))
-		super().__del__()
