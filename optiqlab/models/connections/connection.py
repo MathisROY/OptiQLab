@@ -151,7 +151,7 @@ class Connection:
 
 		for port in self._ports:
 			if port is not None:
-				port.connection = Connection(ports=(port, None))
+				port.connection = None
 		self._ports = (None, None)
 
 
