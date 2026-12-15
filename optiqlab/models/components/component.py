@@ -33,7 +33,7 @@ class Component:
 
 		self._uid			= str(uuid4()) if uid is None else uid
 		self.name 			= name
-		self._ports 		= { name: Port(name) for name in ports }
+		self._ports 		= { name: Port(name, self) for name in ports }
 		self.description 	= description
 
 
@@ -78,7 +78,7 @@ class Component:
 
 		# Add new ports that are needed
 		for port in new_ports:
-			self._ports[port] = Port(port)
+			self._ports[port] = Port(port, self)
 
 
 	def to_dict(self) -> dict:

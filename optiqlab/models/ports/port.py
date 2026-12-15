@@ -17,9 +17,13 @@ from dataclasses import dataclass
 class Port:
 	"""Base class for all ports."""
 
-	name: 		str	
-	_component:  Component  | None	= None
+	_name: 		str	
+	_component:  Component
 	_connection: Connection | None	= None
+
+	def __init__(self, name: str, component: Component) -> None:
+		self._name		= name
+		self.component(component)
 
 	def __post_init__(self) -> None:
 		"""Initialize the port with a connection if not already set.
@@ -28,7 +32,7 @@ class Port:
 				ValueError: If the port name is empty.
 		"""
 
-		if not self.name.strip():
+		if not self._name.strip():
 			raise ValueError("Port name must not be empty.")
 
 
@@ -39,13 +43,13 @@ class Port:
 
 
 	@property
-	def component(self) -> Component | None:
+	def component(self) -> Component:
 		"""Get the component of the port."""
 		return self._component
 
 
 	@component.setter
-	def component(self, value: Component | None) -> None:
+	def component(self, value: Component) -> None:
 		"""Set the component of the port."""
 
 		if value == self._component:
@@ -78,9 +82,9 @@ class Port:
 		from optiqlab.models.connections.connection import Connection
 		
 		if self.is_connected():
-			raise ValueError(f"Port {self.name} is already connected.")
+			raise ValueError(f"Port {self._name} is already connected.")
 		if port.is_connected():
-			raise ValueError(f"Port {port.name} is already connected.")
+			raise ValueError(f"Port {port._name} is already connected.")
 
 		self._connection = Connection()
 		self._connection.add(self)
