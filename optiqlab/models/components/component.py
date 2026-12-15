@@ -19,10 +19,22 @@ class Component:
 		description: 	Free text shown in the library list.
 		ports: 			Ports of the component, including input, output, and bidirectional.
 	"""
-	
+
+	_uid:			str
 	name:			str
-	ports:		  	dict[str, Port]
+	_ports:		  	dict[str, Port]
 	description:	str				= ""
+
+
+	def __init__(self, name: str, ports: set[str], description: str = "", uid: str = None) -> None:
+		from uuid import uuid4
+
+		from optiqlab.models.ports.port import Port
+
+		self._uid			= str(uuid4()) if uid is None else uid
+		self.name 			= name
+		self._ports 		= { name: Port(name) for name in ports }
+		self.description 	= description
 
 
 	def __post_init__(self) -> None:
@@ -42,16 +54,41 @@ class Component:
 			raise ValueError("Component must have at least one port.")
 
 
-	def to_dict(self) -> dict:
-		"""Returns a JSON-friendly description, restorable with `from_dict`.
+	@property
+	def uid(self) -> str:
+		return self._uid
+	
 
-		Ports are stored by name only, complex matrix entries as [real, imaginary] pairs.
-		"""
+	@property
+	def ports(self) -> dict[str, Port]:
+		return self._ports
+
+
+	@ports.setter
+	def ports(self, value: set[str]) -> None:
+		from optiqlab.models.ports.port import Port
+
+		common_port 	= self._ports.keys() & value
+		new_ports 		= value - common_port
+		removed_ports 	= self._ports.keys() - value
+
+		# Remove ports that are no longer needed
+		for port in removed_ports:
+			del self._ports[port]
+
+		# Add new ports that are needed
+		for port in new_ports:
+			self._ports[port] = Port(port)
+
+
+	def to_dict(self) -> dict:
+		"""Returns a dictionary representation of the component."""
 
 		return {
+			"uid":			self._uid,
 			"name":			self.name,
 			"description":	self.description,
-			"ports":		{ name: port.to_dict() for name, port in self.ports.items() }
+			"ports":		set(self._ports.keys())
 		}
 
 
@@ -67,10 +104,8 @@ class Component:
 		"""
 
 		return cls(
+			uid			= data.get("uid"),
 			name		= data["name"],
 			description	= data.get("description", ""),
-			ports		= {
-				name: Port.from_dict(port)
-				for name, port in data.get("ports", {}).items()
-			}
+			ports		= set(data.get("ports", []))
 		)
