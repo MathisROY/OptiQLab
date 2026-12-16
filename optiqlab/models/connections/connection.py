@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from optiqlab.models.ports.port import Port
 
 
-@dataclass(eq=False)
+@dataclass()
 class Connection:
 	"""
 	Base class for connections between ports.
@@ -16,8 +16,15 @@ class Connection:
 				The second port can be None if not connected.
 	"""
 
-	_ports: tuple[Port | None, Port | None]
-	_delay: int	 							= 0
+	_ports: tuple[Port, Port]
+	_delay: int
+
+
+	def __init__(self, port1: Port, port2: Port, delay: int = 1) -> None:
+		self._ports = (port1, port2)
+		self.delay = delay
+		port1.connection = self
+		port2.connection = self
 
 
 	@property
@@ -37,10 +44,26 @@ class Connection:
 			ValueError: If the delay is negative.
 		"""
 
-		if value < 0:
-			raise ValueError("Delay must be a non-negative integer.")
+		if value < 1:
+			raise ValueError("Delay must be a positive integer.")
 		
 		self._delay = value
+
+	
+	@property
+	def ports(self) -> tuple[Port, Port]:
+		"""Get the ports involved in the connection."""
+		return self._ports
+
+
+	@ports.setter
+	def ports(self, value: tuple[Port, Port]) -> None:
+		"""Set the ports involved in the connection."""
+		port1, port2 = value
+		self.disconnect()
+		self._ports = value
+		port1.connection = self
+		port2.connection = self
 
 
 	def __contains__(self, port: Port):
@@ -55,46 +78,6 @@ class Connection:
 		"""
 		
 		return port in self._ports
-
-
-	def add(self, port: Port) -> None:
-		"""
-		Adds a port to the connection.
-
-		Args:
-			port: The port to add.
-
-		Raises:
-			ValueError: If both ports are already connected.
-		"""
-
-		if self._ports[0] is None:
-			self._ports = (port, self._ports[1])
-			port.connection = self
-		elif self._ports[1] is None:
-			self._ports = (self._ports[0], port)
-			port.connection = self
-		else:
-			raise ValueError("Both ports are already connected.")
-
-
-	def remove(self, port: Port) -> None:
-		"""
-		Removes a port from the connection.
-
-		Args:
-			port: The port to remove.
-
-		Raises:
-			ValueError: If the port is not part of the connection.
-		"""
-
-		if port == self._ports[0]:
-			self._ports = (None, self._ports[1])
-		elif port == self._ports[1]:
-			self._ports = (self._ports[0], None)
-		else:
-			raise ValueError("Port is not part of the connection.")
 
 
 	def get_opposite(self, port: Port) -> Port | None:
@@ -117,17 +100,6 @@ class Connection:
 			return self._ports[0]
 		else:
 			raise ValueError("Port is not part of the connection.")
-
-
-	def is_connected(self) -> bool:
-		"""
-		Checks if both ports in the connection are connected (i.e., the second port is not None).
-
-		Returns:
-			bool: True if both ports are connected, False otherwise.
-		"""
-
-		return self._ports[0] is not None and self._ports[1] is not None
 	
 
 	def is_connected_to(self, port: Port) -> bool:
@@ -141,18 +113,16 @@ class Connection:
 			bool: True if the connection is connected to the port, False otherwise.
 		"""
 
-		return port in self._ports
+		return port.connection is self and any(port is candidate for candidate in self._ports)
 
 
 	def disconnect(self) -> None:
 		"""
 		Disconnects both ports in the connection.
 		"""
-
-		for port in self._ports:
-			if port is not None:
+		for port in self.ports:
+			if port.connection is self:
 				port.connection = None
-		self._ports = (None, None)
 
 
 	def __del__(self):

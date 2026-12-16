@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 	from optiqlab.models.ports.port import Port
 
 
-@dataclass(eq=False)
+@dataclass()
 class Component:
 	"""Base class for all components.
 
@@ -33,8 +33,13 @@ class Component:
 
 		self._uid			= str(uuid4()) if uid is None else uid
 		self.name 			= name
-		self._ports 		= { name: Port(name, self) for name in ports }
 		self.description 	= description
+
+		self._ports = {}
+		for name in ports:
+			Port(name, self)
+
+		self.__post_init__()
 
 
 	def __post_init__(self) -> None:
@@ -72,6 +77,9 @@ class Component:
 		new_ports 		= value - common_port
 		removed_ports 	= self._ports.keys() - value
 
+		if removed_ports == self._ports.keys():
+			raise ValueError("Component must have at least one port.")
+
 		# Remove ports that are no longer needed
 		for port in removed_ports:
 			del self._ports[port]
@@ -79,6 +87,49 @@ class Component:
 		# Add new ports that are needed
 		for port in new_ports:
 			self._ports[port] = Port(port, self)
+
+
+	def add_port(self, port: Port | str) -> None:
+		"""Adds a port to the component.
+
+		Args:
+			port: The port to add, either as a Port object or as a string name.
+		"""
+
+		if isinstance(port, str):
+			port_name = port
+		else:
+			port_name = port.name
+
+		if port_name in self._ports:
+			raise ValueError(f"Port {port_name} already exists in component.")
+
+		if isinstance(port, str):
+			from optiqlab.models.ports.port import Port
+			port = Port(port, self)
+
+		self._ports[port.name] = port
+
+		port.component = self
+
+
+	def remove_port(self, port: Port | str) -> None:
+		"""Removes a port from the component."""
+
+		if isinstance(port, str):
+			port = self._ports.get(port)
+			if port is None:
+				raise ValueError("Port is not part of the component.")
+			self.remove_port(port)
+			return
+
+		if port not in self.ports.values():
+			raise ValueError("Port is not part of the component.")
+
+		del self._ports[port.name]
+
+		if port.component is self:
+			port.component = None
 
 
 	def to_dict(self) -> dict:

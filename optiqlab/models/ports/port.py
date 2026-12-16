@@ -13,33 +13,42 @@ if TYPE_CHECKING:
 from dataclasses import dataclass
 
 
-@dataclass(eq=False)
+@dataclass()
 class Port:
 	"""Base class for all ports."""
 
 	_name: 		str	
-	_component:  Component
+	_component:  Component  | None	= None
 	_connection: Connection | None	= None
 
 	def __init__(self, name: str, component: Component) -> None:
-		self._name		= name
-		self.component(component)
-
-	def __post_init__(self) -> None:
-		"""Initialize the port with a connection if not already set.
-
-			Raises:
-				ValueError: If the port name is empty.
-		"""
-
-		if not self._name.strip():
-			raise ValueError("Port name must not be empty.")
+		self.name		= name
+		self.component  = component
 
 
 	@property
 	def connection(self) -> Connection | None:
 		"""Get the connection of the port."""
 		return self._connection
+
+
+	@connection.setter
+	def connection(self, value: Connection | None) -> None:
+		"""Set the connection of the port."""
+		if self._connection is not None:
+			temp = self._connection
+			self._connection = None
+			temp.disconnect()
+
+		if value is None:
+			self._connection = None
+			return
+		
+		if self in value:
+			self._connection = value
+		else:
+			value.add(self)
+			self._connection = value
 
 
 	@property
@@ -56,17 +65,38 @@ class Port:
 			return
 
 		if self._component is not None:
-			self._component.remove_port(self)
+			if self.name in self._component._ports:
+				self._component.remove_port(self)
 
-		value.add_port(self)
-		
 		self._component = value
 
+		if value is not None:
+			if self.name not in value._ports:
+				value.add_port(self)
 
-	def is_connected(self) -> bool:
-		"""Checks if the port is connected."""
 
-		return self._connection is not None and self._connection.is_connected()
+	@property
+	def name(self) -> str:
+		"""Get the name of the port."""
+		return self._name
+
+
+	@name.setter
+	def name(self, value: str) -> None:
+		"""Set the name of the port."""
+		if not value.strip():
+			raise ValueError("Port name must not be empty.")
+
+		if self._component is None:
+			self._name = value
+			return
+
+		try:
+			self._component._ports[value] = self._component._ports.pop(self._name)
+		except KeyError:
+			self._component._ports[value] = self
+		
+		self._name = value
 
 
 	def connect_to(self, port: Port) -> None:
@@ -86,9 +116,13 @@ class Port:
 		if port.is_connected():
 			raise ValueError(f"Port {port._name} is already connected.")
 
-		self._connection = Connection()
-		self._connection.add(self)
-		self._connection.add(port)
+		self._connection = Connection(self, port)
+
+
+	def is_connected(self) -> bool:
+		"""Checks if the port is connected."""
+
+		return self._connection is not None
 
 
 	def get_connected_port(self) -> Port | None:
@@ -100,19 +134,9 @@ class Port:
 
 
 	def disconnect(self) -> None:
-		"""Disconnects this port from its current connection."""
-		
-		from optiqlab.models.connections.connection import Connection
-		
-		if self._connection and self._connection.is_connected():
-			if self._connection._ports[0] == self:
-				opposite = self._connection._ports[1]
-			else:
-				opposite = self._connection._ports[0]
-			
-			opposite._connection = Connection(ports=(opposite, None))
-		
-		self._connection = Connection(ports=(self, None))
+		"""Disconnects this port from its current connection."""		
+		if self._connection:
+			self._connection.disconnect()
 
 
 	def is_connected_to(self, port: Port) -> bool:
