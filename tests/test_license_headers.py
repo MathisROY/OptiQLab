@@ -10,7 +10,12 @@ LICENSE_HEADER = """\
 
 ROOT_DIR = Path(__file__).parent.parent
 
-with open(ROOT_DIR / ".gitignore") as f:
+if ROOT_DIR.name == "mutants":
+    ROOT_DIR = ROOT_DIR.parent
+
+IGNORE = ROOT_DIR / ".gitignore"
+    
+with open(IGNORE) as f:
     GIT_IGNORE_RE = f.read().splitlines()
 GIT_IGNORE_RE = [line for line in GIT_IGNORE_RE if line and not line.startswith("#")]
 
