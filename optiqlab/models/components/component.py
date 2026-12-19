@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from uuid import UUID
 
 if TYPE_CHECKING:
 	from optiqlab.models.ports.port import Port
@@ -20,8 +21,8 @@ class Component:
 		ports: 			Ports of the component, including input, output, and bidirectional.
 	"""
 
-	_uid:			str
 	name:			str
+	_uid:			UUID
 	_ports:		  	dict[str, Port]
 	description:	str				= ""
 
@@ -31,8 +32,8 @@ class Component:
 
 		from optiqlab.models.ports.port import Port
 
-		self._uid			= str(uuid4()) if uid is None else uid
 		self.name 			= name
+		self._uid			= uuid4() if uid is None else UUID(uid, version=4)
 		self.description 	= description
 
 		self._ports = {}
