@@ -24,7 +24,8 @@ class Connection:
 		self._ports = (port1, port2)
 		self.delay = delay
 		port1.connection = self
-		port2.connection = self
+		if port2 is not port1:
+			port2.connection = self
 
 
 	@property
@@ -113,7 +114,7 @@ class Connection:
 			bool: True if the connection is connected to the port, False otherwise.
 		"""
 
-		return port.connection is self and any(port is candidate for candidate in self._ports)
+		return port in self._ports
 
 
 	def disconnect(self) -> None:
@@ -121,11 +122,6 @@ class Connection:
 		Disconnects both ports in the connection.
 		"""
 		for port in self.ports:
-			if port.connection is self:
+			if port is not None and port.connection is self:
 				port.connection = None
-
-
-	def __del__(self):
-		"""Remove connection"""
-
-		self.disconnect()
+		self._ports = (None, None)

@@ -33,7 +33,7 @@ class Component:
 		from optiqlab.models.ports.port import Port
 
 		self.name 			= name
-		self._uid			= uuid4() if uid is None else UUID(uid, version=4)
+		self._uid			= uuid4() if uid is None else UUID(uid)
 		self.description 	= description
 
 		self._ports = {}
@@ -121,23 +121,20 @@ class Component:
 			port = self._ports.get(port)
 			if port is None:
 				raise ValueError("Port is not part of the component.")
-			self.remove_port(port)
-			return
-
-		if port not in self.ports.values():
+		elif port not in self.ports.values():
 			raise ValueError("Port is not part of the component.")
 
-		del self._ports[port.name]
+		if len(self._ports) == 1:
+			raise ValueError("Component must have at least one port.")
 
-		if port.component is self:
-			port.component = None
+		del self._ports[port.name]
 
 
 	def to_dict(self) -> dict:
 		"""Returns a dictionary representation of the component."""
 
 		return {
-			"uid":			self._uid,
+			"uid":			str(self._uid),
 			"name":			self.name,
 			"description":	self.description,
 			"ports":		set(self._ports.keys())
@@ -156,8 +153,8 @@ class Component:
 		"""
 
 		return cls(
-			uid			= data.get("uid"),
+			uid			= data.get("uid") or None,
 			name		= data["name"],
-			description	= data.get("description", ""),
-			ports		= set(data.get("ports", []))
+			description	= data.get("description"),
+			ports		= set(data.get("ports"))
 		)

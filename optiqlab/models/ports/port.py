@@ -18,61 +18,12 @@ class Port:
 	"""Base class for all ports."""
 
 	_name: 		str	
-	_component:  Component  | None	= None
+	_component:  Component 			= None		
 	_connection: Connection | None	= None
 
 	def __init__(self, name: str, component: Component) -> None:
 		self.name		= name
 		self.component  = component
-
-
-	@property
-	def connection(self) -> Connection | None:
-		"""Get the connection of the port."""
-		return self._connection
-
-
-	@connection.setter
-	def connection(self, value: Connection | None) -> None:
-		"""Set the connection of the port."""
-		if self._connection is not None:
-			temp = self._connection
-			self._connection = None
-			temp.disconnect()
-
-		if value is None:
-			self._connection = None
-			return
-		
-		if self in value:
-			self._connection = value
-		else:
-			value.add(self)
-			self._connection = value
-
-
-	@property
-	def component(self) -> Component:
-		"""Get the component of the port."""
-		return self._component
-
-
-	@component.setter
-	def component(self, value: Component) -> None:
-		"""Set the component of the port."""
-
-		if value == self._component:
-			return
-
-		if self._component is not None:
-			if self.name in self._component._ports:
-				self._component.remove_port(self)
-
-		self._component = value
-
-		if value is not None:
-			if self.name not in value._ports:
-				value.add_port(self)
 
 
 	@property
@@ -97,6 +48,59 @@ class Port:
 			self._component._ports[value] = self
 		
 		self._name = value
+	
+
+	@property
+	def component(self) -> Component:
+		"""Get the component of the port."""
+		return self._component
+
+
+	@component.setter
+	def component(self, value: Component) -> None:
+		"""Set the component of the port."""
+
+		if value is None:
+			raise ValueError("Port must belong to a component.")
+
+		if value == self._component:
+			return
+
+		if self._component is not None:
+			if self.name in self._component._ports:
+				self._component.remove_port(self)
+
+		self._component = value
+
+		if self.name not in value._ports:
+			value.add_port(self)
+
+
+	@property
+	def connection(self) -> Connection | None:
+		"""Get the connection of the port."""
+		return self._connection
+
+
+	@connection.setter
+	def connection(self, value: Connection | None) -> None:
+		"""Set the connection of the port."""
+		if self._connection is value:
+			return
+
+		if self._connection is not None:
+			temp = self._connection
+			self._connection = None
+			temp.disconnect()
+
+		if value is None:
+			self._connection = None
+			return
+		
+		if self in value:
+			self._connection = value
+		else:
+			raise ValueError("Cannot connect port to a connection it is not part of.")
 
 
 	def connect_to(self, port: Port) -> None:
