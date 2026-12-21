@@ -3,5 +3,6 @@
 from optiqlab.models.components.component import Component
 from optiqlab.models.connections.connection import Connection
 from optiqlab.models.ports.port import Port
+from optiqlab.models.states.quantum_state import QuantumState
 
-__all__: list[str] = ["Component", "Port", "Connection"]
+__all__: list[str] = ["Component", "Port", "Connection", "QuantumState"]
