@@ -7,14 +7,19 @@ import pytest
 @pytest.fixture(scope="function")
 def empty_circuit():
 	from optiqlab.models.circuits.circuit import Circuit
+	
 	return Circuit()
+
 
 @pytest.fixture(scope="function")
 def circuit_with_component(empty_circuit):
 	from optiqlab.models import Component
+
 	component = Component("c0", {"q0", "q1"})
+
 	empty_circuit.add_component(component)
 	empty_circuit.add_connection(component.q0, component.q1)
+
 	return empty_circuit
 
 
@@ -108,22 +113,23 @@ def test_add_connection_rejects_connected_ports_without_adding_components(empty_
 def test_add_connection_rejects_duplicate_component_ids(empty_circuit):
 	from optiqlab.models import Component
 
-	first = Component("first", {"out"})
-	second = Component("second", {"input"}, uid=str(first.uid))
+	first	= Component("first", {"out"})
+	second	= Component("second", {"input"}, uid=str(first.uid))
 
 	with pytest.raises(ValueError, match="different component"):
 		empty_circuit.add_connection(first.out, second.input)
 
-	assert empty_circuit.components		== {}
-	assert empty_circuit.connections	== []
-	assert empty_circuit.get_connection(first.out) is None
-	assert empty_circuit.get_connection(second.input) is None
+	assert empty_circuit.components						== {}
+	assert empty_circuit.connections					== []
+	assert empty_circuit.get_connection(first.out)		is None
+	assert empty_circuit.get_connection(second.input)	is None
 
 
 def test_direct_connection_is_not_registered(empty_circuit):
 	from optiqlab.models import Component, Connection
 
 	component = Component("component", {"q0", "q1"})
+
 	empty_circuit.add_component(component)
 	Connection(component.q0, component.q1)
 
@@ -134,6 +140,7 @@ def test_get_component(empty_circuit):
 	from optiqlab.models import Component
 
 	component = Component("component", {"q0"})
+
 	empty_circuit.add_component(component)
 
 	assert empty_circuit.get_component(component.uid)		is component
@@ -145,23 +152,24 @@ def test_get_connection(empty_circuit):
 
 	component	= Component("component", {"q0", "q1"})
 	connection	= Connection(component.q0, component.q1)
+
 	empty_circuit.add_connection(connection)
 
-	assert empty_circuit.get_connection(0) is connection
-	assert empty_circuit.get_connection(1) is None
-	assert empty_circuit.get_connection(component.q0) is connection
+	assert empty_circuit.get_connection(0)				is connection
+	assert empty_circuit.get_connection(1)				is None
+	assert empty_circuit.get_connection(component.q0)	is connection
 
 
 def test_remove_component(empty_circuit):
 	from optiqlab.models import Component
 
 	component = Component("component", {"q0"})
-	empty_circuit.add_component(component)
 
+	empty_circuit.add_component(component)
 	empty_circuit.remove_component(component.uid)
 
-	assert empty_circuit.components == {}
-	assert empty_circuit.get_connection(component.q0) is None
+	assert empty_circuit.components						== {}
+	assert empty_circuit.get_connection(component.q0)	is None
 
 
 def test_remove_connection(empty_circuit):
@@ -169,15 +177,16 @@ def test_remove_connection(empty_circuit):
 
 	component	= Component("component", {"q0", "q1"})
 	connection	= Connection(component.q0, component.q1)
-	empty_circuit.add_connection(connection)
 
+	empty_circuit.add_connection(connection)
 	empty_circuit.remove_connection(0)
 
-	assert empty_circuit.connections	== []
+	assert empty_circuit.connections == []
 
 
 def test_remove_connection_out_of_range(empty_circuit):
     empty_circuit.remove_connection(0)
+
     assert empty_circuit.connections == []
 
 
@@ -186,6 +195,7 @@ def test_to_dict_and_from_dict(empty_circuit):
 
 	component	= Component("component", {"q0", "q1"})
 	connection	= Connection(component.q0, component.q1)
+
 	empty_circuit.add_component(component)
 	empty_circuit.add_connection(connection)
 
