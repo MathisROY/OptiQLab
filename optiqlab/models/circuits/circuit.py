@@ -95,7 +95,7 @@ class Circuit:
 			for position, connection in enumerate(self.connections):
 				if connection is index:
 					del self.connections[position]
-					break
+					return
 			return
 		if 0 <= index < len(self.connections):
 			del self.connections[index]
@@ -125,10 +125,10 @@ class Circuit:
 		circuit = cls()
 		circuit.components = {
 			uid: Component.from_dict(component)
-			for uid, component in data.get("components", {}).items()
+			for uid, component in data.get("components").items()
 		}
 		circuit.connections = [
 			Connection.from_dict(connection, circuit)
-			for connection in data.get("connections", [])
+			for connection in data.get("connections")
 		]
 		return circuit

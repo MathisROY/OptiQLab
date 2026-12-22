@@ -176,6 +176,11 @@ def test_remove_connection(empty_circuit):
 	assert empty_circuit.connections	== []
 
 
+def test_remove_connection_out_of_range(empty_circuit):
+    empty_circuit.remove_connection(0)
+    assert empty_circuit.connections == []
+
+
 def test_to_dict_and_from_dict(empty_circuit):
 	from optiqlab.models import Component, Connection
 
