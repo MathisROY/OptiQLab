@@ -68,14 +68,20 @@ class Gate(Component):
 
 	def to_dict(self) -> dict:
 		return {
-			**super().to_dict(), "type": "gate",
-			"targets": self.targets, "operator": self._operator.tolist(),
+			**super().to_dict(), 
+			"type":		"gate",
+			"targets":	self.targets, 
+			"operator":	self._operator.tolist(),
 		}
 
 
 	@classmethod
 	def from_dict(cls, data: dict) -> Gate:
 		return cls(
-			data["name"], data["targets"], data["operator"],
-			description=data["description"], uid=data["uid"], ports=set(data["ports"]),
+			data["name"], 
+			data["targets"], 
+			data["operator"],
+			description=data["description"], 
+			uid=data["uid"], 
+			ports=set(data["ports"]),
 		)
