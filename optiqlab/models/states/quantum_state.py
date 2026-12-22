@@ -11,7 +11,7 @@ from sympy import Array
 @dataclass
 class QuantumState:
 	_basis: 		list
-	_amplitudes: Array
+	_amplitudes: 	Array
 
 
 	@property
@@ -34,7 +34,7 @@ class QuantumState:
 			raise ValueError("Basis cannot be empty.")
 		
 		if len(self._basis) != len(self._amplitudes):
-			raise ValueError("The number of basis states must match the number of amplitudes.")
+			raise ValueError("Invalid basis or amplitudes: The number of basis states must match the number of amplitudes.")
 
 
 	def apply_operator(self, operator: Array) -> QuantumState:
@@ -84,9 +84,8 @@ class QuantumState:
 
 		from random import choices
 
-		probs		= self.probabilities()
-		
-		index = choices(range(len(probs)), weights=probs, k=1)[0]
+		probs	= self.probabilities()
+		index 	= choices(range(len(probs)), weights=probs, k=1)[0]
 
 		return self._basis[index]
 	
