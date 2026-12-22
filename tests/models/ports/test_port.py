@@ -4,6 +4,12 @@
 import pytest
 
 from optiqlab.models import Component, Port
+from optiqlab.models.circuits.circuit import Circuit
+
+
+@pytest.fixture(scope="function")
+def circuit():
+	return Circuit()
 
 
 @pytest.fixture(scope="function")
@@ -26,7 +32,6 @@ def port_q1(component_c1):
 def test_init(component_c1, port_q2):
 	assert port_q2.name == "q2"
 	assert port_q2.component is component_c1
-	assert port_q2.connection is None
 
 
 @pytest.mark.parametrize("name", ["q0", "q.1", "q-2", "q_3", "q\\2"])
@@ -79,78 +84,77 @@ def test_modify_component(component_c0, component_c1):
 	assert port not in component_c0.ports.values()
 
 
-def test_connection(port_q1):
-	assert port_q1.connection is None
+def test_connect_to(circuit, port_q2, port_q1):
+	port_q1.connect_to(circuit, port_q2)
+
+	assert port_q1.is_connected(circuit)
+	assert port_q2.is_connected(circuit)
+	assert port_q1.is_connected_to(circuit, port_q2)
+	assert port_q2.is_connected_to(circuit, port_q1)
 
 
-def test_invalid_connection(port_q1, port_q2):
-	port_q1.connect_to(port_q1)
-	port_q2.connect_to(port_q2)
+def test_connect_to_self(circuit, port_q2):
+	port_q2.connect_to(circuit, port_q2)
 
-	with pytest.raises(ValueError, match=r"^Cannot connect port to a connection it is not part of.$"):
-		port_q1.connection = port_q2.connection
-
-
-def test_connect_to(port_q2, port_q1):
-	port_q1.connect_to(port_q2)
-
-	assert port_q1.is_connected()
-	assert port_q2.is_connected()
-	assert port_q1.is_connected_to(port_q2)
-	assert port_q2.is_connected_to(port_q1)
+	assert port_q2.is_connected(circuit)
+	assert port_q2.is_connected_to(circuit, port_q2)
+	assert port_q2.get_connected_port(circuit) is port_q2
 
 
-def test_connect_to_self(port_q2):
-	port_q2.connect_to(port_q2)
-
-	assert port_q2.is_connected()
-	assert port_q2.is_connected_to(port_q2)
-	assert port_q2.get_connected_port() is port_q2
-
-
-def test_connect_to_invalid(port_q1, port_q2):
-	port_q1.connect_to(port_q1)
+def test_connect_to_invalid(circuit, port_q1, port_q2):
+	port_q1.connect_to(circuit, port_q1)
 
 	with pytest.raises(ValueError, match=r"^Port q1 is already connected.$"):
-		port_q1.connect_to(port_q2)
+		port_q1.connect_to(circuit, port_q2)
 	with pytest.raises(ValueError, match=r"^Port q1 is already connected.$"):
-			port_q2.connect_to(port_q1)
+		port_q2.connect_to(circuit, port_q1)
 
 
-def test_is_connected(port_q1, port_q2):
-	assert not port_q1.is_connected()
-	assert not port_q2.is_connected()
+def test_is_connected(circuit, port_q1, port_q2):
+	assert not port_q1.is_connected(circuit)
+	assert not port_q2.is_connected(circuit)
 
-	port_q1.connect_to(port_q2)
+	port_q1.connect_to(circuit, port_q2)
 
-	assert port_q1.is_connected()
-	assert port_q2.is_connected()
-
-
-def test_get_connected_port(port_q1, port_q2):
-	assert port_q1.get_connected_port() is None
-	assert port_q2.get_connected_port() is None
-
-	port_q1.connect_to(port_q2)
-
-	assert port_q1.get_connected_port() is port_q2
-	assert port_q2.get_connected_port() is port_q1
+	assert port_q1.is_connected(circuit)
+	assert port_q2.is_connected(circuit)
 
 
-def test_disconnect(port_q1, port_q2):
-	port_q1.connect_to(port_q2)
-	port_q1.disconnect()
+def test_get_connected_port(circuit, port_q1, port_q2):
+	assert port_q1.get_connected_port(circuit) is None
+	assert port_q2.get_connected_port(circuit) is None
 
-	assert not port_q1.is_connected()
-	assert not port_q2.is_connected()
+	port_q1.connect_to(circuit, port_q2)
+
+	assert port_q1.get_connected_port(circuit) is port_q2
+	assert port_q2.get_connected_port(circuit) is port_q1
 
 
-def test_is_connected_to(port_q1, port_q2):
-	assert not port_q1.is_connected_to(port_q2)
+def test_disconnect(circuit, port_q1, port_q2):
+	port_q1.connect_to(circuit, port_q2)
+	port_q1.disconnect(circuit)
 
-	port_q1.connect_to(port_q2)
+	assert not port_q1.is_connected(circuit)
+	assert not port_q2.is_connected(circuit)
 
-	assert port_q1.is_connected_to(port_q2)
-	assert port_q2.is_connected_to(port_q1)
 
-	
+def test_is_connected_to(circuit, port_q1, port_q2):
+	assert not port_q1.is_connected_to(circuit, port_q2)
+
+	port_q1.connect_to(circuit, port_q2)
+
+	assert port_q1.is_connected_to(circuit, port_q2)
+	assert port_q2.is_connected_to(circuit, port_q1)
+
+
+def test_shared_ports_have_independent_circuit_connections(circuit, port_q1, port_q2):
+	other_circuit = Circuit()
+	port_q1.connect_to(circuit, port_q2)
+	port_q1.connect_to(other_circuit, port_q1)
+
+	assert port_q1.get_connected_port(circuit) is port_q2
+	assert port_q1.get_connected_port(other_circuit) is port_q1
+	port_q1.disconnect(circuit)
+	assert not port_q1.is_connected(circuit)
+	assert not port_q2.is_connected(circuit)
+	assert port_q1.get_connected_port(other_circuit) is port_q1

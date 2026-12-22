@@ -61,9 +61,16 @@ class Component:
 
 
 	@property
-	def uid(self) -> str:
+	def uid(self) -> UUID:
 		return self._uid
 	
+
+	def __getattr__(self, name: str) -> Port:
+		ports = self.__dict__.get("_ports")
+		if name in ports:
+			return ports[name]
+		raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+
 
 	@property
 	def ports(self) -> dict[str, Port]:

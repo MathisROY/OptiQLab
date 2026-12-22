@@ -51,6 +51,14 @@ def test_invalid_uid(uid):
 		Component("c0", {"q0"}, uid=uid)
 
 
+def test_invalid_attribute(component1):
+	with pytest.raises(
+		AttributeError,
+		match=r"^'Component' object has no attribute 'invalid_attribute'$",
+	):
+		_ = component1.__getattr__("invalid_attribute")
+
+
 @pytest.mark.parametrize("ports", [{"q0"}, {"q0", "q1"}, {"M-y P.O.R_T_"}])
 def test_ports(ports):
 	component = Component("c0", ports)

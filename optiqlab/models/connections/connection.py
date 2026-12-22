@@ -1,9 +1,14 @@
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. 
 # If a copy of the MPL was not distributed with this file, you can obtain one at https://mozilla.org/MPL/2.0/.
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from optiqlab.models.ports.port import Port
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+	from optiqlab.models.circuits.circuit import Circuit
+	from optiqlab.models.ports.port import Port
 
 
 @dataclass()
@@ -23,9 +28,6 @@ class Connection:
 	def __init__(self, port1: Port, port2: Port, delay: int = 1) -> None:
 		self._ports = (port1, port2)
 		self.delay = delay
-		port1.connection = self
-		if port2 is not port1:
-			port2.connection = self
 
 
 	@property
@@ -60,11 +62,8 @@ class Connection:
 	@ports.setter
 	def ports(self, value: tuple[Port, Port]) -> None:
 		"""Set the ports involved in the connection."""
-		port1, port2 = value
 		self.disconnect()
 		self._ports = value
-		port1.connection = self
-		port2.connection = self
 
 
 	def __contains__(self, port: Port):
@@ -121,7 +120,56 @@ class Connection:
 		"""
 		Disconnects both ports in the connection.
 		"""
-		for port in self.ports:
-			if port is not None and port.connection is self:
-				port.connection = None
 		self._ports = (None, None)
+
+
+	def exist(self) -> bool:
+		"""
+		Checks if the connection exists, i.e., both ports and their components are not None.
+
+		Returns:
+			bool: True if the connection exists, False otherwise.
+		"""
+		return (
+			self._ports[0] is not None and
+			self._ports[1] is not None and
+			self._ports[0].component is not None and
+			self._ports[1].component is not None
+		)
+	
+
+	def to_dict(self) -> dict:
+		"""
+		Returns a dictionary representation of the connection.
+
+		Returns:
+			dict: Dictionary with "ports" and "delay".
+		"""
+
+		if not self.exist():
+			return {}
+		
+		return {
+			"components":	[port.component.uid	for port in self._ports],
+			"ports":		[port.name			for port in self._ports],
+			"delay":		self._delay
+		}
+	
+
+	@classmethod
+	def from_dict(cls, data: dict, env: Circuit) -> Connection:
+		"""Builds a connection from the output of `to_dict`."""
+
+		ports = []
+		for uid, name in zip(data["components"], data["ports"]):  # noqa: B905
+			component = env.get_component(uid)
+			if component is None:
+				raise ValueError(f"Component {uid} not found in circuit.")
+			if name not in component.ports:
+				raise ValueError(f"Port {name} not found in component {uid}.")
+			
+			ports.append(component.ports[name])
+
+		port1, port2 = ports
+
+		return cls(port1, port2, delay=data.get("delay"))
