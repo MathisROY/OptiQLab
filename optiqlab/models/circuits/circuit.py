@@ -103,7 +103,10 @@ class Circuit:
 
 	def to_dict(self) -> dict:
 		return {
-			"components":	{uid: component.to_dict()	for uid, component in self.components.items()},
+			"components": {
+				uid: component.to_dict()
+				for uid, component in self.components.items()
+			},
 			"connections":	[connection.to_dict()		for connection in self.connections]
 		}
 

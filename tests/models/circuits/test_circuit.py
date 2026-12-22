@@ -68,7 +68,10 @@ def test_invalid_add_connection_with_port(empty_circuit):
 
 	first	= Component("first", {"out"})
 
-	with pytest.raises(TypeError, match="^Two ports must be supplied when not providing a connection.$"):
+	with pytest.raises(
+		TypeError,
+		match="^Two ports must be supplied when not providing a connection.$",
+	):
 		empty_circuit.add_connection(first.out)
 
 
