@@ -48,9 +48,6 @@ class Gate(Component):
 			if value.is_zero is True:
 				continue
 
-			if value.is_number and value.is_finite and abs(complex(value)) <= 1e-12:
-				continue
-
 			raise ValueError("Gate operator must be unitary.")
 		
 		self.targets = tuple(targets)
