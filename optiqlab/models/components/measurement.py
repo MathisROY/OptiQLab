@@ -32,11 +32,8 @@ class Measurement(Component):
 		ports:			set[str] | None	= None,
 	) -> None:
 		
-		if not isinstance(target, str) or not target.strip():
+		if not target.strip():
 			raise ValueError("Measurement target must be a nonempty name.")
-		
-		if not isinstance(destructive, bool):
-			raise TypeError("destructive must be a bool.")
 
 		super().__init__(
 			name, ({"in"} if destructive else {"in", "out"}) if ports is None else ports,
